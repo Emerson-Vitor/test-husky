@@ -1,0 +1,34 @@
+#!/bin/bash
+
+MSG_FILE="$1"
+COMMIT_MSG=$(cat "$MSG_FILE")
+BRANCH_NAME=$(git symbolic-ref --short HEAD)
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+echo -e "${YELLOW}🐕 Au au! Husky está cheirando sua mensagem de commit...${NC}"
+
+TICKET_ID=$(echo "$BRANCH_NAME" | grep -oE "^[A-Z]+-[0-9]+")
+
+if [ -z "$TICKET_ID" ]; then
+  echo -e "${YELLOW}🐕 Husky não encontrou padrão de Ticket (Ex: SMTP-123).${NC}"
+  echo -e "${YELLOW}🦴 Abanando o rabo... Validação de mensagem pulada.${NC}"
+  exit 0
+fi
+
+if [[ ! "$COMMIT_MSG" =~ ^$TICKET_ID ]]; then
+  echo -e "${RED}🐕 AU AU AU! 🐕${NC}"
+  echo -e "${RED}🦷 Husky mordeu sua canela! Mensagem de commit inválida!${NC}"
+  echo -e "${RED}   A mensagem deve começar com o ID da branch: ${GREEN}$TICKET_ID${NC}"
+  echo -e "${RED}   Sua mensagem: ${YELLOW}$COMMIT_MSG${NC}"
+  echo -e "${RED}   Exemplo correto: \"$TICKET_ID: Ajuste no gateway...\""
+  echo -e "${RED}🐕 Rosnando... Commit bloqueado!${NC}"
+  exit 1
+fi
+
+echo -e "${GREEN}🐕 Au au! Mensagem cheirosa! Formato validado ($TICKET_ID).${NC}"
+echo -e "${GREEN}🦴 Husky abanou o rabo!${NC}"
+exit 0
